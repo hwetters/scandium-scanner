@@ -1,0 +1,7 @@
+# Part of Scandium Scanner. Copyright (C) 2026 Henrik Wetterström
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Gives the logged-in desktop user access to a Kinect for Xbox 360 (camera, audio, motor), needed by
+# libfreenect for Scandium Scanner's room scans. Install with:
+#   sudo cp 52-kinect-uaccess.rules /etc/udev/rules.d/
+#   sudo udevadm control --reload && sudo udevadm trigger --subsystem-match=usb --attr-match=idVendor=045e
+SUBSYSTEM=="usb", ATTR{idVendor}=="045e", ATTR{idProduct}=="02ae|02ad|02b0", TAG+="uaccess"

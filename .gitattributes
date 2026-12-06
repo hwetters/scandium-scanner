@@ -1,0 +1,9 @@
+# Scripts must keep Unix line endings (with CR LF a shell script fails with "$'\r': command not
+# found", and a "#!/usr/bin/env python3" line looks for "python3\r"). The udev rules file is kept
+# the same way: it is copied as is into /etc/udev/rules.d (current udev tolerates CR LF, but there is
+# no need to depend on that). All are UTF-8 (the copyright headers contain non-ASCII characters).
+run.sh              text eol=lf working-tree-encoding=UTF-8
+src/dist/scandium   text eol=lf working-tree-encoding=UTF-8
+*.sh                text eol=lf working-tree-encoding=UTF-8
+*.py                text eol=lf working-tree-encoding=UTF-8
+*.rules             text eol=lf working-tree-encoding=UTF-8

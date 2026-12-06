@@ -1,0 +1,36 @@
+#!/bin/sh
+# Scandium Scanner - 3D scanning on Linux with the Revopoint MINI and the Kinect for Xbox 360
+# Copyright (C) 2026 Henrik Wetterström
+#
+# This program is free software: you can redistribute it and/or modify it under the terms of the
+# GNU General Public License as published by the Free Software Foundation, either version 3 of the
+# License, or (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without
+# even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+# General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License along with this program. If not,
+# see <https://www.gnu.org/licenses/>.
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+# Scandium Scanner launcher (Linux).
+#  - Needs Java 25 or newer ("java" on the PATH, or JAVA_HOME).
+#  - Heap: half of the machine's memory by default; override with e.g. JAVA_OPTS="-Xmx16g".
+#  - G1 (Java's default GC): measured ~20% faster than ZGC for building 360° models.
+#  - Compact object headers (Java 25): less memory per object.
+#  - Native access: direct V4L2 and Kinect capture use the Foreign Function & Memory API.
+here="$(cd "$(dirname "$0")" && pwd)"
+java="${JAVA_HOME:+$JAVA_HOME/bin/}java"
+if ! command -v "$java" >/dev/null 2>&1; then
+    echo "Scandium Scanner needs Java 25 or newer, but no 'java' was found (install e.g. java-25-openjdk)." >&2
+    exit 1
+fi
+major=$("$java" -XshowSettings:properties -version 2>&1 | sed -n 's/^ *java.specification.version = //p')
+if [ -n "$major" ] && [ "$major" -lt 25 ] 2>/dev/null; then
+    echo "Scandium Scanner needs Java 25 or newer; '$java' is Java $major." >&2
+    exit 1
+fi
+exec "$java" -XX:+UseCompactObjectHeaders --enable-native-access=ALL-UNNAMED \
+    ${JAVA_OPTS:--XX:MaxRAMPercentage=50} -jar "$here/scandium.jar" "$@"

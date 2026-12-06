@@ -1,0 +1,225 @@
+<!-- Scandium Scanner user manual. Copyright (C) 2026 Henrik Wetterström. SPDX-License-Identifier: GPL-3.0-or-later -->
+<html>
+<head>
+<style>
+body { font-family: sans-serif; font-size: 11pt; margin: 14px; }
+h1 { font-size: 18pt; margin-bottom: 4px; }
+h2 { font-size: 14pt; margin-top: 18px; margin-bottom: 4px; color: #2a4d7a; }
+h3 { font-size: 11pt; margin-top: 10px; margin-bottom: 2px; }
+p, li { margin-top: 3px; margin-bottom: 3px; }
+.note { color: #555555; }
+code { font-family: monospace; }
+</style>
+</head>
+<body>
+
+<h1>Scandium Scanner &ndash; user manual</h1>
+<p>A desktop application for the Revopoint MINI structured-light 3D scanner on Linux: live depth and
+camera views, single-view captures, complete 360&deg; scans on a dotted turntable, printable meshes,
+and measuring in real millimetres. It can also scan rooms with a <b>Kinect for Xbox 360</b>
+(<a href="#room">Room scan</a>, experimental).</p>
+
+<p><b>Contents:</b>
+<a href="#start">Getting started</a> &middot;
+<a href="#scanner">Scanner</a> &middot;
+<a href="#view">View</a> &middot;
+<a href="#single">Single view</a> &middot;
+<a href="#scan360">360&deg; scan</a> &middot;
+<a href="#room">Room scan (Kinect, experimental)</a> &middot;
+<a href="#calibration">Calibration</a> &middot;
+<a href="#viewer">3D viewer</a> &middot;
+<a href="#status">Status bar</a> &middot;
+<a href="#settings">Settings</a> &middot;
+<a href="#files">Files</a> &middot;
+<a href="#tips">Tips</a> &middot;
+<a href="#trouble">Troubleshooting</a></p>
+
+<h2><a name="start">Getting started</a></h2>
+<ol>
+<li>The main window has tabs on the right for the scanner, the view, single-view captures and
+360&deg; scans. <b>File &rarr; Calibration&hellip;</b> and <b>File &rarr; Settings&hellip;</b> open the
+calibration and the settings; <b>Help &rarr; User manual</b> (F1) opens this manual.</li>
+<li>Connect the scanner by USB. The status bar says which video devices were found.</li>
+<li>In the <b>Scanner</b> tab press <b>Start</b>. The left side shows the depth image (colours from
+near/red to far/blue), the infrared images and the colour camera; the right side shows the 3D view.</li>
+<li>Dim the room light: the scanner projects its own pattern, and bright light or white objects
+saturate the infrared cameras, which leaves holes in the depth.</li>
+<li>For a single view use the <b>Single view</b> tab; for a complete object use the
+<b>360&deg; scan</b> tab with the dotted turntable.</li>
+<li>To scan a room with a Kinect for Xbox 360, use the <b>Room scan</b> tab (experimental, see
+<a href="#room">Room scan</a>). This doesn't need the Revopoint scanner.</li>
+</ol>
+
+<h2><a name="scanner">Scanner tab</a></h2>
+<ul>
+<li><b>Start / Stop</b> &ndash; starts or stops streaming from the scanner.</li>
+<li><b>Depth / Stereo IR</b> &ndash; the scanner delivers either the depth map or the two infrared camera
+images, not both. Switching makes the scanner restart on USB, which takes a few seconds.
+Scanning needs <b>Depth</b>; Stereo IR is useful to check exposure and lighting.</li>
+<li><b>RGB camera</b> &ndash; also streams the colour camera (RGB tab on the left).</li>
+<li><b>Freeze view</b> &ndash; keeps the current images on screen.</li>
+</ul>
+<p class="note">Record turn and Capture this view are only enabled while the scanner actually delivers frames.</p>
+
+<h3>Several scanners</h3>
+<p>The <b>Scanner</b> list at the top of the Scanner tab shows the connected scanners. Each scanner has
+its own profile with its own calibration; a new scanner gets one automatically, started from its
+model's typical values, so calibrate it before measuring. Rename a profile in File &rarr; Calibration.
+Saved recordings remember which scanner made them and are built with that scanner's calibration.</p>
+
+<h2><a name="view">View tab</a></h2>
+<ul>
+<li><b>Auto colour range</b> &ndash; spreads the depth colours over the depths in view; otherwise the
+near/far clip range is used.</li>
+<li><b>Near / Far clip</b> &ndash; depth outside this range (mm) is ignored in the colours, the live 3D
+view and turntable models.</li>
+<li><b>3D point step</b> &ndash; uses every n-th pixel for the live 3D view (higher is faster).</li>
+<li><b>Live 3D update</b>, <b>Depth shading</b>, <b>Reset 3D view</b> &ndash; control the 3D viewer.</li>
+</ul>
+
+<h2><a name="single">Single view tab</a></h2>
+<p>A snapshot of what the scanner sees right now, from one direction only (the side facing the
+scanner). <b>Capture this view</b> averages the last <b>Average frames</b> depth frames (less noise)
+and saves a 16-bit depth PNG, the raw depth, a PLY point cloud (and optionally a mesh), the RGB/IR
+images and the calibration in use, in a <code>scan-&lt;date-time&gt;</code> folder.</p>
+
+<h2><a name="scan360">360&deg; scan tab</a></h2>
+<p>Scans an object all the way round. Put it on the motorised turntable with the white dots on the
+black disc, with the dots in view of the scanner.</p>
+<h3>Recording</h3>
+<ul>
+<li><b>Record turn</b> starts recording depth frames; press it again to stop. Record at least one full
+turn, a little more is fine. <b>Several turns are averaged</b> into a smoother, more complete model.</li>
+<li><b>Stop after</b> &ndash; stops automatically after the given number of seconds. One turn of the table
+takes about a minute; for N turns choose a bit more than N times the turn time. The progress bar shows
+the recording time.</li>
+<li><b>After recording, automatically</b> &ndash; runs the ticked steps as soon as recording stops:
+save the recording, build the model, export the model (PLY) and generate the mesh (STL). Files go to
+the output folder with matching names (<code>turn-</code>, <code>model-</code>, <code>mesh-&lt;date-time&gt;</code>).
+Together with Stop after, a scan runs unattended.</li>
+<li><b>Save recording&hellip; / Load&hellip;</b> &ndash; keep the raw frames to rebuild the model later.</li>
+</ul>
+<h3>Building and meshing</h3>
+<ul>
+<li><b>Build 360&deg; model</b> &ndash; finds the turntable axis from the dots, detects each full turn
+(the view repeats), computes every frame's angle from the steady table speed and merges all frames
+into one point cloud. The result text says how many turns and frames were used. Frames more than a
+quarter turn after the last complete turn are left out, because their angle can only be guessed.</li>
+<li><b>Export model (PLY)&hellip;</b> &ndash; the point cloud with normals, Z up, standing on the XY plane.</li>
+<li><b>Generate mesh (STL)&hellip;</b> &ndash; builds a closed mesh with a flat base, ready for 3D printing
+(FreeCAD does the processing in the background; the button is disabled if FreeCAD is not found).</li>
+<li><b>Open in FreeCAD</b> and the configured programs (e.g. <b>F3D</b>, <b>PrusaSlicer</b>,
+<b>UltiMaker Cura</b>) open the mesh generated last.</li>
+</ul>
+
+<h2><a name="room">Room scan tab (Kinect, experimental)</a></h2>
+<p><i>Experimental:</i> room scans work, but tracking drifts in poor light and a complete circle may not
+close perfectly. See <b>For good results</b> below.</p>
+<p>Builds a coloured 3D model of a room with a <b>Kinect for Xbox 360</b> (model 1414), independent of
+the Revopoint scanner. The Kinect sees from about 0.5 m to 4 m with roughly 1&ndash;2 cm detail: right
+for rooms and furniture, too coarse for small objects.</p>
+<ol>
+<li><b>Start Kinect</b> shows its colour image and depth side by side in the <b>Kinect</b> tab on the
+left (depth: warm = near, cool = far, black = unknown). <b>Tilt</b> moves its head with the motor.</li>
+<li><b>Record sweep</b>: the Kinect's light turns yellow for 3 seconds &ndash; hold it still, this is
+when it measures which way is up &ndash; then green while recording. Sweep it slowly across the room;
+turning from the hips works better than swinging the arms.</li>
+<li><b>Build room model</b> (also runs automatically after recording or loading a recording, if ticked) follows the Kinect's movement through the recording and fuses all frames
+into one model, shown in the 3D viewer with the floor level at height 0. <b>Detail</b> sets the grid
+cell size (10 mm suits the Kinect).</li>
+<li><b>Export room model (PLY)</b> saves it as a coloured point cloud in millimetres.</li>
+<li><b>Generate mesh&hellip;</b> turns the model into a coloured triangle mesh, built directly from the
+fused volume (no FreeCAD needed) and shown in the 3D viewer. Save it as <code>.ply</code> to keep the
+colours (Blender, FreeCAD, f3d) or as <code>.stl</code> for the shape only. The mesh is open where the scan
+ends &ndash; it is a surface of what the Kinect saw, not a closed object. <b>Open in FreeCAD</b> opens the
+last mesh there, e.g. to measure or to draw walls and furniture on top of it; the tool buttons next
+to it (set up in File &rarr; Settings, e.g. f3d) open it there. A mesh opened with File &rarr; Open model
+can be passed on the same way, in both scan tabs.</li>
+</ol>
+<p><b>For good results:</b> switch on all the lights &ndash; the tracking follows the texture in the colour
+image, and dark images make it drift; move slowly (a quarter turn in 10&ndash;20 s); keep textured things
+(furniture, rugs, pictures) in view rather than a bare wall. Sweeps back and forth over the same area are
+fine and help: places seen more than once are recognised and used to correct the accumulated drift. A complete circle may still not close perfectly.</p>
+<p><b>Setup (once):</b> install libfreenect (<code>sudo dnf install libfreenect</code>) and give your
+login access to the Kinect's USB devices with a udev rule (see the README). The Kinect needs its power
+adapter: without the adapter's 12 V only its motor appears on USB.</p>
+
+<h2><a name="calibration">Calibration (File &rarr; Calibration&hellip;)</a></h2>
+<p>Opens in its own window; the main window stays usable, so you can click on the depth image while it is open.</p>
+<ul>
+<li><b>Click on the depth image</b> &ndash; <i>Measure distance</i>: click two points on the depth image to
+get their 3D distance. <i>Calibrate depth scale</i>: click a point whose distance from the scanner you
+know. <b>Set real length&hellip;</b> corrects the focal length from a measured object of known size.</li>
+<li><b>Camera parameters</b> &ndash; depth scale and pinhole parameters of the depth camera.
+<b>Use MINI calibration</b> applies the checkerboard calibration measured for this scanner (real
+millimetres; recommended). <b>Defaults</b> are rough estimates.</li>
+<li><b>Use focal length from 360&deg; model</b> &ndash; for an uncalibrated camera, a 360&deg; scan can
+estimate the focal length from the turntable dots; this button applies it.</li>
+</ul>
+<p class="note">How the calibration was measured: a checkerboard calibrated the infrared cameras with OpenCV,
+then the same board seen in the depth map gave the depth camera's parameters. A 20 mm cube is then
+measured as 20 mm. Details are in the README and in <code>depth_calibration.json</code>.</p>
+
+<h2><a name="viewer">3D viewer</a></h2>
+<ul>
+<li><b>Left-drag</b> rotates (the model's up axis stays up), <b>right- or middle-drag</b> pans,
+<b>the wheel</b> zooms towards the cursor, <b>double-click</b> fits the model.</li>
+<li><b>Hover</b> shows the surface coordinates in mm. <b>Click two points</b> to measure the distance
+between them; a third click starts over; <b>Clear measurement</b> removes the points.</li>
+<li><b>File &rarr; Open model&hellip;</b> (Ctrl+O) shows any STL or PLY file. <b>Fit</b>, <b>Front</b>,
+<b>Back</b>, <b>Left</b>, <b>Right</b>, <b>Top</b>, <b>Iso</b> are standard views.</li>
+</ul>
+
+<h2><a name="status">Status bar</a></h2>
+<ul>
+<li>Messages on the left; on the right the coordinates under the mouse in the depth image.</li>
+<li><b>Scan</b> &ndash; how many recorded frames are held and where: in memory, or partly spooled to
+disk when memory runs low (shown in orange).</li>
+<li><b>Heap meter</b> &ndash; memory in use; the dark tick is the memory still in use after the last
+garbage collection. Amber when low, red when critical; click it to run a garbage collection.</li>
+</ul>
+
+<h2><a name="settings">Settings (File &rarr; Settings&hellip;)</a></h2>
+<ul>
+<li><b>Output folder</b> &ndash; where captures, recordings, models and meshes are saved.</li>
+<li><b>Open with</b> &ndash; up to three programs that get a button in the 360&deg; scan tab. In a command
+<code>{file}</code> is replaced by the mesh path, e.g. <code>f3d {file}</code> or
+<code>flatpak run com.prusa3d.PrusaSlicer {file}</code>. An empty label shows the program's name; an
+empty command removes the button.</li>
+<li><b>FreeCAD</b> &ndash; the commands used to open meshes and to generate meshes. Empty means detected
+automatically; the detected command is shown below each field.</li>
+</ul>
+
+<h2><a name="files">Files</a></h2>
+<ul>
+<li><code>turn-&lt;date-time&gt;/</code> &ndash; a recording: raw depth frames (640&times;400, 16 bit) and their times.</li>
+<li><code>model-&lt;date-time&gt;.ply</code> &ndash; 360&deg; point cloud with normals, millimetres, Z up.</li>
+<li><code>mesh-&lt;date-time&gt;.stl</code> &ndash; closed mesh for printing, standing on the XY plane.</li>
+<li><code>scan-&lt;date-time&gt;/</code> &ndash; a single-view capture.</li>
+</ul>
+
+<h2><a name="tips">Tips for good scans</a></h2>
+<ul>
+<li>Dim light; avoid shiny and very dark surfaces.</li>
+<li>Keep the dotted table in view; mount the scanner a bit above the table looking slightly down,
+so the top of the object is seen too.</li>
+<li>Record two to six turns for the smoothest result; stop just after a whole number of turns.</li>
+<li>Recorded frames stay in memory (about 0.5 MB each); long recordings spill to disk automatically.</li>
+</ul>
+
+<h2><a name="trouble">Troubleshooting</a></h2>
+<ul>
+<li><b>No full turn detected</b> &ndash; the recording was shorter than one turn; record longer.</li>
+<li><b>Holes in the depth</b> &ndash; too much light or a very bright object; check the Stereo IR view
+(saturation is shown there).</li>
+<li><b>Generate mesh is disabled</b> &ndash; no model built yet, or FreeCAD was not found (see Settings).</li>
+<li><b>The scanner keeps reconnecting</b> &ndash; normal when switching between Depth and Stereo IR; the
+app waits for it.</li>
+</ul>
+
+<hr>
+<p style="font-size:smaller">Scandium Scanner &ndash; Copyright &copy; 2026 Henrik Wetterstr&ouml;m.
+Free software under the GNU General Public License, version 3 or (at your option) any later version;
+it comes with ABSOLUTELY NO WARRANTY. See Help &rarr; About.</p>
+</body>
+</html>
